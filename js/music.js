@@ -5,6 +5,7 @@
   let iconOn;
   let iconOff;
   let unlocked = false;
+  let gestureBound = false;
 
   function isMuted() {
     const key = config.storageKeys.musicMuted;
@@ -39,13 +40,61 @@
   }
 
   function unlockAndPlay() {
-    if (!audio) return;
+    if (!audio) return Promise.resolve();
     unlocked = true;
     audio.volume = config.musicVolume;
-    if (!isMuted()) {
-      audio.muted = false;
-      audio.play().catch(() => {});
+    if (isMuted()) {
+      audio.muted = true;
+      return Promise.resolve();
     }
+    audio.muted = false;
+    return audio.play().catch(() => {});
+  }
+
+  function bindFirstGesture() {
+    if (gestureBound) return;
+    gestureBound = true;
+
+    const events = ["pointerdown", "touchstart", "keydown", "click"];
+
+    function onFirstGesture() {
+      events.forEach((type) => {
+        document.removeEventListener(type, onFirstGesture, true);
+      });
+      unlockAndPlay();
+    }
+
+    events.forEach((type) => {
+      document.addEventListener(type, onFirstGesture, {
+        capture: true,
+        passive: true,
+      });
+    });
+  }
+
+  function tryAutoplay() {
+    if (!audio || isMuted()) {
+      bindFirstGesture();
+      return;
+    }
+
+    audio.muted = false;
+    audio.volume = config.musicVolume;
+    const playPromise = audio.play();
+
+    if (!playPromise || typeof playPromise.then !== "function") {
+      unlocked = true;
+      return;
+    }
+
+    playPromise
+      .then(() => {
+        unlocked = true;
+      })
+      .catch(() => {
+        // Browser blocked autoplay with sound — wait for any user gesture
+        bindFirstGesture();
+      });
   }
 
   function init() {
@@ -57,14 +106,23 @@
     if (!audio || !toggleBtn) return;
 
     audio.src = config.musicPath;
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.setAttribute("playsinline", "");
     audio.volume = config.musicVolume;
     audio.muted = isMuted();
     updateUI(isMuted());
 
     toggleBtn.addEventListener("click", () => {
-      unlockAndPlay();
-      setMuted(!isMuted());
+      const nextMuted = !isMuted();
+      unlocked = true;
+      setMuted(nextMuted);
+      if (!nextMuted) {
+        audio.play().catch(() => {});
+      }
     });
+
+    tryAutoplay();
   }
 
   global.WeddingMusic = {

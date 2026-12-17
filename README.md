@@ -76,7 +76,7 @@ Place your track at:
 assets/audio/background.mp3
 ```
 
-Rename your file to `background.mp3` — the path is fixed in config. Music starts on the first tap (welcome CTA or mute button). Mute preference is stored in `localStorage`.
+Rename your file to `background.mp3` — the path is fixed in config. The site tries to autoplay on load; if the browser blocks it, music starts on the first tap anywhere. Mute preference is stored in `localStorage`.
 
 ## Google Sheets + Apps Script
 
@@ -104,7 +104,7 @@ After deploy, set production `apiUrl` in `js/config.js` and redeploy (or edit an
 
 | Issue | Fix |
 | --- | --- |
-| Music does not play | Tap Submit RSVP or the music button first (browser autoplay policy) |
+| Music does not play | Tap anywhere once (browser autoplay policy); or use the music button |
 | RSVP says API not configured | Set `apiUrl` in `js/config.js` |
 | CORS / failed fetch to Apps Script | Redeploy web app as **Anyone**; use the `/exec` URL |
 | Wishes not showing | Approve rows in Sheets (`status = approved`) |
