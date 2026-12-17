@@ -678,7 +678,7 @@ button {
 .wishes-sky::before {
   width: 46%;
   height: 24%;
-  left: 18%;
+  left: 6%;
   top: 22%;
   opacity: 0.9;
   animation: cloudDriftA 22s ease-in-out infinite alternate;
@@ -687,7 +687,7 @@ button {
 .wishes-sky::after {
   width: 40%;
   height: 20%;
-  left: 42%;
+  left: 52%;
   top: 34%;
   opacity: 0.8;
   animation: cloudDriftB 26s ease-in-out infinite alternate;
